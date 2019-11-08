@@ -38,8 +38,11 @@ Cube_id служит для связи между коллекциями.
 
 **Типы данных:**
 x, y, z, Cube_x, Cube_y, Cube_z – Double (8 bytes)
+
 Cube_id – Object_id (12 bytes = 96  bits)
+
 Neib_id – Object (14*12 bytes)
+
 center_number – integer (32 bits)
 
 ### Оценка удельного объема информации, хранимой в модели

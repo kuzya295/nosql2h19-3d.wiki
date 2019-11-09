@@ -112,7 +112,7 @@ Size of Cubes + Size of Points = (4968000 + N*480) bits
 
 ## 	Аналог модели данных для SQL СУБД
  
-![](https://github.com/kuzya295/nosql2h19-3d/blob/master/Sql.png)
+![](https://github.com/kuzya295/nosql2h19-3d/blob/master/SQL.png)
 Суть та же, что и в NoSQL, только из-за наличия вложенности в NoSQL в Neib_id приходится добавить третью таблицу, где идентификаторы соседних кубов будут находиться.
 Добавится сущность  Neighbour.
 Типы данных используются те же, за исключением:

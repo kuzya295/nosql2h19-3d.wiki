@@ -222,12 +222,38 @@ Size of Cubes + Size of Points + Size of Neighbours = (3 240 000 + N*480) bits
 
 Используется: коллекция Points, Neighbours и Cubes.
 
+ - select cube_id from points where (cube_x = x and cube_y=y and cube_z=z) - найти идентификатор куба, в котором находится данная точка
+ - SELECT neighbour_id from neighbours where cube_id = @a - найти соседние с этим кубы, добавить в этот же массив a
+ - @b = select cube_x, cube_y, cube_z from points where (cube_id = a[i])   - найти координаты всех точек в кубе с исследуемой точкой и соседних, записать в массив b, выполнять в цикле до a.length
+
+Далее следует цикл: 
+
+while (b.length < n){
+
+for(i=0;i<a.length;i++){
+- c.push = SELECT neighbour_id from neighbours where cube_id = @a[i] - найти координаты всех соседних кубов, при этом надо выполнить проверку: если найденное значение есть в массиве а, то его не записывать в массив с
+
+}
+
+for(i=0;i<c.length;i++){
+- select cube_x, cube_y, cube_z from points where (cube_id = a[i]) - найти координаты всех точек для кубов из массива с, добавить в массив b
+
+}
+
+переписать массив с в массив а
+
+}
+
 2) -Получение идентификаторов кубов без повторений из коллекции Points;
-  -Подсчет количества точек в коллекции Points для найденных идентификтаоров.
+  -Подсчет количества точек в коллекции Points для найденных идентификаторов.
 
 Количество запросов: 1+количество заполненных кубов
 
 Используется: коллекция Points
+
+    select cube_id from points
+    where count(points_count) < n
+    group by cube_id
 
 3) Аналогично первому запросу, за исключением того, что первым шагом надо будет ввести заданные координаты в БД как точку.
 
@@ -249,6 +275,11 @@ Size of Cubes + Size of Points + Size of Neighbours = (3 240 000 + N*480) bits
 
 Используется: коллекция Points
 
+    set @ a = (select cube_id from points
+    where count(points_count) >= n)
+
+    select distinct cube_x, cube_y,cube_z from points
+    where cube_id = a
 
 ## 	Сравнение моделей
 ### 	Удельный объем информации 

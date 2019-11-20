@@ -310,6 +310,24 @@ Size of Cubes + Size of Points + Size of Neighbours = (3 240 000 + N*480) bits
 
 Используется: коллекция Points, Neighbours и Cubes
 
+Пусть X,Y,Z - заданные координаты. Точка с этими координатами добавляется в коллекцию точек как фиктивная.
+
+    INSERT INTO Points (...) VALUES (...)
+
+находится размер куба k: длина грани всего пространства / 27
+находится количество соседних кубов, которые надо рассмотреть m: Math.ceil(заданное расстояние  n / k)
+
+    c=(select cube_id from points where (x=X and y=Y and z=Z))
+    for(int i=0; i<m; i++){
+        c.push(select neighbour_id from neighbours where cube_id in c)
+    }
+    select x,y,z, cube_id sqrt(pow((x-13),2)+pow((y-13),2)+pow((z-13),2)) as distance from
+    (select x,y,z from points
+    where (x!=X or y!=Y or z!=Z)
+    )
+    where (cube_id in c and distance<=n)
+
+
 4) 
 Количество запросов: 
 

@@ -82,7 +82,7 @@ Size of Cubes + Size of Points = (4968000 + N*480) bits
 	### Количество запросов для совершения юзкейсов 
 1) Запрос можно выполнять либо через цикл while (искать соседей, пока в найденных кубах не будет достаточное количество точек), либо через нагрузку самой БД (обработать точки и отсортировать).
 
-Количество запросов: 
+Количество запросов: 1
 
 Используется: коллекция Points и Cubes.
 
@@ -109,7 +109,7 @@ Size of Cubes + Size of Points = (4968000 + N*480) bits
 
 2) $group оператор агрегирует документы в поле cube_id. Оператор $sum добавляет значения полей, переданных ему (в этом случае константа 1), тем самым подсчитывая количество сгруппированных записей в count поле. Далее используем $match для фильтрации документов с count менее n.
 
-Количество запросов: 
+Количество запросов: 1
 
 Используется: коллекция Points
 
@@ -125,7 +125,7 @@ Size of Cubes + Size of Points = (4968000 + N*480) bits
 
 3) Сначала ищется количество кубов, на которое нам надо "уйти" от текущего (в котором находится точка с введенными координатами), затем находятся эти самые кубы и создается массив с их идентификторами, ищутся все точки в них с расстоянием до нужных координат и происходит сортировка, чтобы отсечь те точки, которые попали случайно (из-за погрешности).
 
-Количество запросов:
+Количество запросов: 1+2+1 = 4
 
 Используется: коллекция Points и Cubes
 
@@ -181,11 +181,12 @@ Size of Cubes + Size of Points = (4968000 + N*480) bits
     ]).pretty()
 
 4) 
-Количество запросов: 
+Количество запросов: 1+1+2*(количество нужных центральных кубов)
 
 Используется: коллекция Points и Cubes
 
 Пусть s - требуемый размер куба для статистики, где s=0 - самый маленький куб, s=3 - самый большой куб (все пространство).
+Пусть s1 - требуемое количество расширений. Для s=1 s1=1; для s=2 s1=4; для s=3 s1=13.
 
     var cursor=db.cubes.aggregate([
       {$match:{
@@ -208,9 +209,11 @@ Size of Cubes + Size of Points = (4968000 + N*480) bits
     db.new.insert(cursor.toArray());
 
     db.new.distinct("cube_id").forEach(function(obj){
+
     f=obj;
     c=db.new.distinct("r.cube_id",{cube_id:obj});
     c.push(f)
+
     db.points.aggregate([
        { $match:{
        cube_id: {$in:c}
@@ -231,7 +234,7 @@ Size of Cubes + Size of Points = (4968000 + N*480) bits
     })
 
 5) 
-Количество запросов: 
+Количество запросов: 1
 
 Используется: коллекция Points
 
@@ -285,28 +288,28 @@ Size of Cubes + Size of Points + Size of Neighbours = (3 240 000 + N*480) bits
 **Количество запросов для совершения юзкейсов:**
 
 1) 
-Количество запросов: 
+Количество запросов: 1
 
 Используется: коллекция Points, Neighbours и Cubes.
 
-    select x,y,z, sqrt(pow((x-13),2)+pow((y-13),2)+pow((z-13),2)) as distance from
-    (select x,y,z from points
-    where (x!=X or y!=Y or z!=Z))
+Пусть X,Y,Z - координаты нужной точки.
+
+    select x,y,z, sqrt(pow((x-13),2)+pow((y-13),2)+pow((z-13),2)) as distance from points
+    where (x!=X or y!=Y or z!=Z)
     order by distance asc
     limit 1 offset n-1
 
 2) 
-Количество запросов: 
+Количество запросов: 1
 
 Используется: коллекция Points
 
-    select cube_id from (
     select cube_id, count(cube_id) as count_points from points
     group by cube_id
-    having count_points < n)
+    having count_points < n
 
 3) 
-Количество запросов: 
+Количество запросов: 1+1+m+2=m+4, m описано ниже 
 
 Используется: коллекция Points, Neighbours и Cubes
 
@@ -329,20 +332,32 @@ Size of Cubes + Size of Points + Size of Neighbours = (3 240 000 + N*480) bits
 
 
 4) 
-Количество запросов: 
+Количество запросов: 1+(количество нужных центров кубов)*(s1+2)
 
 Используется: коллекция Points, Neighbours и Cubes
 
+Пусть s - требуемый размер куба для статистики, где s=0 - самый маленький куб, s=3 - самый большой куб (все пространство).
+Пусть s1 - требуемое количество расширений. Для s=1 s1=1; для s=2 s1=4; для s=3 s1=13.
+
+    a=(select cube_id from points where center_number >= s)
+    for(int i=0; i<a.length; i++){
+        с=[a[i]]
+        for(int i=0; i<s1; i++){
+            c.push(select neighbour_id from neighbours where cube_id in c)
+        }
+        select a[i] as center_cube, sum(count1) as points_count from(
+        select cube_id, count(cube_id) as count1 from points
+        group by cube_id)
+    }
 
 5) 
-Количество запросов: 
+Количество запросов: 1
 
 Используется: коллекция Points
 
-    select cube_x, cube_y, cube_z from
-    (select cube_x, cube_y,cube_z, count(cube_id) as count_points from points
+    select cube_x, cube_y,cube_z from points
     group by cube_x,cube_y,cube_z
-    having count(cube_id) >= n)
+    having count(cube_id) >= n
 
 ## 	Сравнение моделей
 ### 	Удельный объем информации 
